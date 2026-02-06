@@ -1,0 +1,37 @@
+cmake_minimum_required(VERSION 3.16)
+project(LoggerDemoProject)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Настройка для Windows
+if(WIN32)
+    # Qt по умолчанию использует /MD, поэтому для совместимости
+    # лучше всегда использовать /MD
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL$<$<CONFIG:Debug>:Debug>")
+endif()
+
+# Опция выбора типа логгера
+option(USE_STATIC_LOGGER "Use static logger library" OFF)
+option(USE_DYNAMIC_LOGGER "Use dynamic logger library" OFF)
+option(USE_HEADER_ONLY_LOGGER "Use header-only logger" ON)
+
+# Подключаем Qt
+find_package(Qt6 COMPONENTS Core Widgets REQUIRED)
+
+# Добавляем подпроекты
+add_subdirectory(logger_static)
+add_subdirectory(logger_dynamic)
+add_subdirectory(qt_app)
+
+# Логика выбора логгера
+if(USE_STATIC_LOGGER)
+    add_definitions(-DUSE_STATIC_LOGGER)
+    message(STATUS "Using static logger (may cause linker errors with Qt)")
+elseif(USE_DYNAMIC_LOGGER)
+    add_definitions(-DUSE_DYNAMIC_LOGGER)
+    message(STATUS "Using dynamic logger")
+else()
+    add_definitions(-DUSE_HEADER_ONLY_LOGGER)
+    message(STATUS "Using header-only logger")
+endif()
